@@ -1,0 +1,113 @@
+*{
+    margin: 0;
+    box-sizing: border-box;
+}
+body{
+    background-color: #f1f1f1;
+}
+header{
+    height: 15vh;
+    border: solid 2px black;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+}
+header h1{
+    font-family: Arial, Helvetica, sans-serif;
+}
+header a{
+    height: 60%;
+    width: 20%;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    text-decoration: none;
+    font-size: 20px;
+    color: black;
+    background-color: white;
+    border-radius: 10px;
+    border: solid 2px black;
+    font-family: Arial, Helvetica, sans-serif;
+}
+header a:hover {
+    background-color: lightgray;
+}
+img{
+    width: 200px;
+    padding: 10px;
+}
+main #verao{
+    min-height: 85vh;
+    border: solid 2px black;
+    background-color: rgb(255, 255, 167);
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    /* habilitando quebra de linha */
+    flex-wrap: wrap;
+}
+main #verao .produto{
+    height: 40vh;
+    width: 20%;
+    border: solid 1px goldenrod;
+    background-color: rgb(255, 255, 216);
+}
+main #outono{
+    min-height: 85vh;
+    border: solid 2px black;
+    background-color: rgb(192, 145, 105);
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    /* habilitando quebra de linha */
+    flex-wrap: wrap;
+}
+main #outono .produto{
+    height: 40vh;
+    width: 20%;
+    border: solid 1px brown;
+    background-color: rgb(179, 160, 138);
+}
+main #inverno{
+    min-height: 85vh;
+    border: solid 2px blue;
+    background-color: lightblue;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    /* habilitando quebra de linha */
+    flex-wrap: wrap;
+}
+main #inverno .produto{
+    height: 40vh;
+    width: 20%;
+    border: solid 1px blue;
+    background-color: rgb(223, 247, 255);
+}
+main #primavera{
+    min-height: 85vh;
+    border: solid 2px black;
+    background-color: lightgreen;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    /* habilitando quebra de linha */
+    flex-wrap: wrap;
+}
+main #primavera .produto{
+    height: 40vh;
+    width: 20%;
+    border: solid 1px green;
+    background-color: rgb(200, 238, 200);
+}
+
+/* spoiler de responsividade */
+@media screen and (width < 600px) {
+    main #verao .produto{
+
+        width: 90%;
+        background-color: blue;
+
+    }
+}
+    

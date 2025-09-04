@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flor e Folha - Sua Loja de Árvores</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-image 0.8s ease, background-color 0.8s ease, color 0.8s ease;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: #2F3E46;
+        }
+
+        .verao {
+            background-color: rgba(248, 244, 227, 0.8);
+        }
+        .outono {
+            background-color: rgba(254, 231, 200, 0.8);
+        }
+        .inverno {
+            background-color: rgba(193, 225, 230, 0.8);
+        }
+        .primavera {
+            background-color: rgba(230, 243, 235, 0.8);
+        }
+        .cart-color {
+            background-color: rgba(220, 235, 240, 0.8);
+        }
+
+        .section-container {
+            display: none;
+            animation: fadeIn 1s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .card {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .button-animation {
+            transition: all 0.3s ease;
+        }
+        .button-animation:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .login-button {
+            border: 2px solid;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #4CAF50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            display: none;
+            animation: fadeinout 2s forwards;
+        }
+
+        @keyframes fadeinout {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            80% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 2rem;
+            border-radius: 1rem;
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        .modal-overlay.open .modal-content {
+            transform: scale(1);
+        }
+
+        .close-button {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #2F3E46;
+        }
+    </style>
+</head>
+<body class="verao">
+    <div class="min-h-screen flex flex-col items-center p-8 transition-colors duration-1000" id="main-content">
+        <!-- Cabeçalho -->
+        <header class="w-full max-w-4xl flex flex-col sm:flex-row items-center justify-between p-4 mb-8 bg-white/70 backdrop-blur-md rounded-2xl shadow-xl z-10">
+            <div class="flex items-center space-x-4 mb-4 sm:mb-0">
+                <svg class="w-10 h-10 text-green-700" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2L2 22h20L12 2zm0 2.94L18.78 20H5.22L12 4.94zM11 11h2v5h-2zM11 7h2v2h-2z"/>
+                </svg>
+                <h1 class="text-5xl font-bold text-green-700">Flor e Folha</h1>
+            </div>
+            <div class="flex flex-col sm:flex-row items-center gap-4 mt-4 sm:mt-0">
+                <div class="relative w-full sm:w-auto">
+                    <input id="search-input" type="text" placeholder="Pesquisar árvores..." class="p-2 pl-10 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-500 w-full">
+                    <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zM9.5 14C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                    </svg>
+                </div>
+                <button id="login-btn" class="py-2 px-4 rounded-full font-bold button-animation bg-blue-500 text-white">Entrar</button>
+                <button id="cart-button" class="py-2 px-6 rounded-full font-bold login-button button-animation flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2m0 0l2.5 12.5a2 2 0 002 1.5h7.1a2 2 0 002-1.5L21 6H7m-4 0h14.5m0 0a2 2 0 012 2v2a2 2 0 01-2 2h-12a2 2 0 01-2-2V8a2 2 0 012-2z" />
+                    </svg>
+                    Carrinho <span id="cart-count" class="bg-red-500 text-white text-xs font-semibold px-2 py-1 rounded-full ml-2">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Menu das estações -->
+        <nav class="flex flex-wrap justify-center sm:justify-end gap-2 mb-8">
+            <button class="season-button py-2 px-4 rounded-full font-bold button-animation" data-season="verao">Verão</button>
+            <button class="season-button py-2 px-4 rounded-full font-bold button-animation" data-season="outono">Outono</button>
+            <button class="season-button py-2 px-4 rounded-full font-bold button-animation" data-season="inverno">Inverno</button>
+            <button class="season-button py-2 px-4 rounded-full font-bold button-animation" data-season="primavera">Primavera</button>
+            <button class="py-2 px-4 rounded-full font-bold button-animation" data-season="carrinho" id="carrinho-link">Carrinho</button>
+        </nav>
+
+        <!-- Seções das estações -->
+        <main class="w-full max-w-6xl">
+            <!-- Verão -->
+            <section id="verao-section" class="verao-container section-container active-section">
+                <h2 class="text-3xl font-bold text-center mb-8">Coleção de Verão</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="1" data-name="Pata de Vaca" data-price="150.00" data-img="https://gardenoficinadaterra.com.br/wp-content/uploads/2022/01/Pata-de-vaca.jpeg" data-description="A Pata de Vaca, cientificamente conhecida como Bauhinia, é uma árvore de pequeno a médio porte, famosa por suas flores brancas que se assemelham à pegada de uma pata de boi. É uma planta ornamental muito utilizada em paisagismo urbano devido à sua beleza e floração intensa, que atrai abelhas e borboletas. É resistente a climas quentes e precisa de bastante sol.">
+                        <img src="https://gardenoficinadaterra.com.br/wp-content/uploads/2022/01/Pata-de-vaca.jpeg" alt="Pata de Vaca" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Pata de Vaca</h3>
+                        <p class="text-sm mt-2 text-gray-600">Conhecida por suas flores brancas e formato de pata de vaca. Perfeita para jardins ensolarados e quentes.</p>
+                        <p class="font-bold text-lg mt-4">R$ 150,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="2" data-name="Manacá da Serra" data-price="180.00" data-img="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Manacasdaserras.JPG/1200px-Manacasdaserras.JPG" data-description="O Manacá da Serra é uma árvore nativa da Mata Atlântica que se destaca por suas flores que mudam de cor. Elas nascem em tons de roxo e, com o passar dos dias, tornam-se lilás e, por fim, brancas. Esse espetáculo de cores simultâneas na mesma árvore a torna uma das mais populares para o paisagismo.">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Manacasdaserras.JPG/1200px-Manacasdaserras.JPG" alt="Manacá da Serra" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Manacá da Serra</h3>
+                        <p class="text-sm mt-2 text-gray-600">Árvore exuberante com flores que mudam de cor, do roxo ao branco, durante a floração.</p>
+                        <p class="font-bold text-lg mt-4">R$ 180,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="3" data-name="Flamboyant" data-price="250.00" data-img="https://diariodonordeste.verdesmares.com.br/image/contentid/policy:1.3598753:1735245278/flamboyant-2.jpg?f=default&$p$f=b0af01f" data-description="O Flamboyant é uma das árvores mais icônicas, conhecida por sua copa larga em forma de guarda-chuva e suas flores vermelhas e alaranjadas deslumbrantes. É uma planta que adora o sol e o calor, sendo ideal para o verão. Sua beleza singular a torna uma escolha popular para ornamentar ruas e jardins.">
+                        <img src="https://diariodonordeste.verdesmares.com.br/image/contentid/policy:1.3598753:1735245278/flamboyant-2.jpg?f=default&$p$f=b0af01f" alt="Flamboyant" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Flamboyant</h3>
+                        <p class="text-sm mt-2 text-gray-600">Famosa por suas flores vermelhas e alaranjadas, que criam uma paisagem deslumbrante no verão.</p>
+                        <p class="font-bold text-lg mt-4">R$ 250,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="4" data-name="Rosa-de-saron" data-price="120.00" data-img="https://i.pinimg.com/736x/89/79/e0/8979e00f80c84c842d08cc08554491aa.jpg" data-description="A Rosa-de-saron é um arbusto lenhoso que pode ser cultivado em formato de árvore. Suas flores grandes, que lembram as de hibiscos, vêm em uma variedade de cores, como rosa, branco, roxo e vermelho. É uma planta que se adapta bem a diferentes climas e adiciona um toque vibrante a qualquer jardim.">
+                        <img src="https://i.pinimg.com/736x/89/79/e0/8979e00f80c84c842d08cc08554491aa.jpg" alt="Rosa-de-saron" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Rosa-de-saron</h3>
+                        <p class="text-sm mt-2 text-gray-600">Arbusto com flores que se assemelham a hibiscos, com várias cores vibrantes.</p>
+                        <p class="font-bold text-lg mt-4">R$ 120,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Outono -->
+            <section id="outono-section" class="outono-container section-container">
+                <h2 class="text-3xl font-bold text-center mb-8">Coleção de Outono</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="5" data-name="Quaresmeira" data-price="170.00" data-img="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWOML25cmtx7DhPmeufQFS9TjW1fRnDcJ5zQ&s" data-description="A Quaresmeira é uma árvore de beleza singular, conhecida por sua floração espetacular em tons de rosa e roxo, que ocorre principalmente durante o período da Quaresma. Sua beleza e resistência a tornam uma árvore popular para projetos de paisagismo, adicionando um toque de cor e vida.">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSWOML25cmtx7DhPmeufQFS9TjW1fRnDcJ5zQ&s" alt="Quaresmeira" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Quaresmeira</h3>
+                        <p class="text-sm mt-2 text-gray-600">Com flores roxas e vibrantes, é um espetáculo na paisagem, especialmente no outono.</p>
+                        <p class="font-bold text-lg mt-4">R$ 170,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="6" data-name="Hamamélis" data-price="195.00" data-img="https://www.floresefolhagens.com.br/wp-content/uploads/2016/11/Hamam%C3%A9lis-2.jpg" data-description="O Hamamélis é uma árvore notável pela sua folhagem de outono. Suas folhas de um verde profundo no verão se transformam em tons de amarelo, laranja e vermelho, proporcionando um belo espetáculo de cores antes de caírem. Além de sua beleza, é conhecida por suas propriedades medicinais.">
+                        <img src="https://www.floresefolhagens.com.br/wp-content/uploads/2016/11/Hamam%C3%A9lis-2.jpg" alt="Hamamélis" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Hamamélis</h3>
+                        <p class="text-sm mt-2 text-gray-600">Árvore de folhas que adquirem tons amarelos, laranjas e vermelhos intensos no outono.</p>
+                        <p class="font-bold text-lg mt-4">R$ 195,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="7" data-name="Franklin Tree" data-price="220.00" data-img="https://www.pleasantrunnursery.com/_ccLib/image/plants/DETA4-191.jpg" data-description="A Franklinia alatamaha, ou Franklin Tree, é uma árvore rara e elegante. Durante o outono, suas folhas mudam para um tom alaranjado e avermelhado vibrante. Suas flores brancas, grandes e perfumadas, surgem no final do verão e continuam a florir no outono.">
+                        <img src="https://www.pleasantrunnursery.com/_ccLib/image/plants/DETA4-191.jpg" alt="Franklin Tree" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Franklin Tree</h3>
+                        <p class="text-sm mt-2 text-gray-600">Oferece flores brancas e perfumadas, e suas folhas se tornam um vibrante tom avermelhado no outono.</p>
+                        <p class="font-bold text-lg mt-4">R$ 220,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="8" data-name="Louro Pardo" data-price="145.00" data-img="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMMsj0xw3ElPcM6TzLub1QAwKQaPeap7FYX7rndNkKSMgFuYSg9DBBHtF3fdwBSFN6f5I5pQkvTWTJ-bo7VRTok7p0jWncudtlPS4u_k2VfVPuD-J25fnya-lpMnisHMRW8GczdWVsEub95zZyY-1Bdejzc8LXlEAg4pJdMvvPUEAD5Ai8QAyTgfP_MsqP/w640-h465/Louro-pardo.webp" data-description="O Louro Pardo é uma árvore nativa do Brasil, valorizada pela sua madeira e por sua beleza. Sua folhagem densa proporciona uma excelente sombra e suas folhas adquirem tons de roxo e marrom, tornando-se uma adição colorida à paisagem do outono.">
+                        <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhMMsj0xw3ElPcM6TzLub1QAwKQaPeap7FYX7rndNkKSMgFuYSg9DBBHtF3fdwBSFN6f5I5pQkvTWTJ-bo7VRTok7p0jWncudtlPS4u_k2VfVPuD-J25fnya-lpMnisHMRW8GczdWVsEub95zZyY-1Bdejzc8LXlEAg4pJdMvvPUEAD5Ai8QAyTgfP_MsqP/w640-h465/Louro-pardo.webp" alt="Louro Pardo" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Louro Pardo</h3>
+                        <p class="text-sm mt-2 text-gray-600">Árvore com folhagem que muda para tons de roxo e marrom, proporcionando uma bela cor de outono.</p>
+                        <p class="font-bold text-lg mt-4">R$ 145,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Inverno -->
+            <section id="inverno-section" class="inverno-container section-container">
+                <h2 class="text-3xl font-bold text-center mb-8">Coleção de Inverno</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="9" data-name="Ipê Amarelo" data-price="210.00" data-img="https://ciclovivo.com.br/wp-content/uploads/2016/08/ipe_amarelo_DF.jpg" data-description="O Ipê Amarelo é a árvore nacional do Brasil e um dos espetáculos mais marcantes do inverno brasileiro. Sua floração rápida e intensa, que acontece em um período de poucas semanas, cobre a copa com flores amarelas vibrantes, atraindo pássaros e enchendo a paisagem de cor.">
+                        <img src="https://ciclovivo.com.br/wp-content/uploads/2016/08/ipe_amarelo_DF.jpg" alt="Ipê Amarelo" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Ipê Amarelo</h3>
+                        <p class="text-sm mt-2 text-gray-600">A flor nacional do Brasil, floresce intensamente no inverno, cobrindo a paisagem com flores amarelas brilhantes.</p>
+                        <p class="font-bold text-lg mt-4">R$ 210,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="10" data-name="Ipê Rosa" data-price="200.00" data-img="https://vasoeflor.cdn.magazord.com.br/img/2024/05/produto/2108/ipe-rosa.jpg?ims=fit-in/800x800/filters:fill(white)" data-description="O Ipê Rosa é uma espécie majestosa, conhecida por sua floração que enche as ruas com um tapete de flores rosadas. Sua beleza suave e delicada é um dos destaques do inverno. É uma árvore ideal para paisagismo, oferecendo sombra e um visual deslumbrante.">
+                        <img src="https://vasoeflor.cdn.magazord.com.br/img/2024/05/produto/2108/ipe-rosa.jpg?ims=fit-in/800x800/filters:fill(white)" alt="Ipê Rosa" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Ipê Rosa</h3>
+                        <p class="text-sm mt-2 text-gray-600">Floresce no inverno, enchendo a paisagem com uma cor rosa suave e delicada.</p>
+                        <p class="font-bold text-lg mt-4">R$ 200,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="11" data-name="Acer Rubrum" data-price="230.00" data-img="https://i.pinimg.com/originals/81/25/8d/81258d4a974b7c1a89c20a469739a8c1.jpg" data-description="O Acer Rubrum, conhecido como Bordo Vermelho, é uma árvore de médio a grande porte, nativa da América do Norte. Embora seja mais famosa por sua espetacular folhagem de outono, com cores que variam do amarelo ao vermelho intenso, sua casca e galhos avermelhados no inverno a tornam uma escolha interessante para a estação.">
+                        <img src="https://i.pinimg.com/originals/81/25/8d/81258d4a974b7c1a89c20a469739a8c1.jpg" alt="Acer Rubrum" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Acer Rubrum</h3>
+                        <p class="text-sm mt-2 text-gray-600">Mais conhecido como "Maple", esta árvore tem uma casca avermelhada que se destaca na paisagem de inverno.</p>
+                        <p class="font-bold text-lg mt-4">R$ 230,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="12" data-name="Pinheiro" data-price="160.00" data-img="https://www.biologianet.com/upload/conteudo/images/caminho-pinheiros.jpg" data-description="O Pinheiro é um gênero de coníferas que se adapta bem a climas frios. Suas folhas em formato de agulha e sua forma cônica são características marcantes. É uma árvore perene, que mantém sua beleza durante todo o ano, mas é especialmente valorizada no inverno, sendo um clássico para decorações de Natal.">
+                        <img src="https://www.biologianet.com/upload/conteudo/images/caminho-pinheiros.jpg" alt="Pinheiro" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Pinheiro</h3>
+                        <p class="text-sm mt-2 text-gray-600">Um clássico do inverno, perfeito para a estação e para decoração de festas de final de ano.</p>
+                        <p class="font-bold text-lg mt-4">R$ 160,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Primavera -->
+            <section id="primavera-section" class="primavera-container section-container">
+                <h2 class="text-3xl font-bold text-center mb-8">Coleção de Primavera</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="13" data-name="Paineira" data-price="240.00" data-img="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Paineira_%28Ceiba_speciosa%29_-_Flickr_-_Pedro_J._Pacheco_3.jpg/1200px-Paineira_%28Ceiba_speciosa%29_-_Flickr_-_Pedro_J._Pacheco_3.jpg" data-description="A Paineira é uma árvore imponente, com tronco espinhoso e flores grandes, de cor rosa vibrante. Sua floração, que geralmente ocorre no final do inverno e início da primavera, cria um visual impressionante. É conhecida também como 'Árvore de Lã', devido aos seus frutos que contêm uma fibra sedosa e macia.">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1d/Paineira_%28Ceiba_speciosa%29_-_Flickr_-_Pedro_J._Pacheco_3.jpg/1200px-Paineira_%28Ceiba_speciosa%29_-_Flickr_-_Pedro_J._Pacheco_3.jpg" alt="Paineira" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Paineira</h3>
+                        <p class="text-sm mt-2 text-gray-600">Árvore imponente com flores rosa-choque, que surgem quando a paisagem se prepara para a primavera.</p>
+                        <p class="font-bold text-lg mt-4">R$ 240,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="14" data-name="Buganvília" data-price="130.00" data-img="https://www.floresefolhagens.com.br/wp-content/uploads/2017/02/Bougainvillea-2.jpg" data-description="A Buganvília é uma trepadeira lenhosa que pode ser moldada em forma de árvore. É famosa por suas brácteas coloridas e vibrantes, que na verdade são folhas modificadas que envolvem as pequenas flores brancas. Sua floração é prolífica e adiciona um show de cores à paisagem, especialmente na primavera.">
+                        <img src="https://www.floresefolhagens.com.br/wp-content/uploads/2017/02/Bougainvillea-2.jpg" alt="Buganvília" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Buganvília</h3>
+                        <p class="text-sm mt-2 text-gray-600">Conhecida por suas cores vibrantes, é um show de cores na primavera.</p>
+                        <p class="font-bold text-lg mt-4">R$ 130,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="15" data-name="Primavera de Seda" data-price="175.00" data-img="https://www.floresefolhagens.com.br/wp-content/uploads/2018/06/Primavera-de-Seda.jpg" data-description="A Primavera de Seda é uma árvore de beleza suave e delicada. Suas flores cor-de-rosa e brancas, com pétalas finas e alongadas, lembram plumas de seda. Elas liberam um perfume adocicado que se espalha pelo ar, tornando a árvore uma adição encantadora para qualquer jardim.">
+                        <img src="https://www.floresefolhagens.com.br/wp-content/uploads/2018/06/Primavera-de-Seda.jpg" alt="Primavera de Seda" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Primavera de Seda</h3>
+                        <p class="text-sm mt-2 text-gray-600">Flores delicadas e com um aroma adocicado, perfeita para a estação das flores.</p>
+                        <p class="font-bold text-lg mt-4">R$ 175,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                    <div class="card bg-white p-6 rounded-xl text-center" data-id="16" data-name="Cerejeira" data-price="260.00" data-img="https://www.jardineiro.net/wp-content/uploads/2018/03/cerejeira.jpg" data-description="A Cerejeira, símbolo da primavera, é famosa por sua floração espetacular e efêmera. Suas flores delicadas e cor-de-rosa criam uma atmosfera mágica e poética. Em muitas culturas, a floração da cerejeira é um lembrete da beleza da vida e da importância de viver o momento.">
+                        <img src="https://www.jardineiro.net/wp-content/uploads/2018/03/cerejeira.jpg" alt="Cerejeira" class="rounded-xl mb-4 w-full h-48 object-cover">
+                        <h3 class="text-2xl font-bold">Cerejeira</h3>
+                        <p class="text-sm mt-2 text-gray-600">Símbolo da primavera, suas flores cor-de-rosa criam uma atmosfera mágica e delicada.</p>
+                        <p class="font-bold text-lg mt-4">R$ 260,00</p>
+                        <div class="mt-4 flex items-center justify-center gap-2">
+                            <button class="quantity-btn minus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">-</button>
+                            <input type="number" class="quantity-input w-12 text-center border rounded-md" value="1" min="1">
+                            <button class="quantity-btn plus-btn bg-gray-200 text-gray-600 font-bold w-8 h-8 rounded-full flex items-center justify-center">+</button>
+                        </div>
+                        <button class="add-to-cart-btn mt-4 py-2 px-4 rounded-full bg-green-500 text-white font-bold button-animation hover:bg-green-600 w-full">Adicionar ao Carrinho</button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Carrinho -->
+            <section id="carrinho-section" class="cart-container section-container">
+                <h2 class="text-3xl font-bold text-center mb-8">Seu Carrinho de Compras</h2>
+                <div id="cart-items" class="bg-white/70 backdrop-blur-md rounded-2xl shadow-xl p-6">
+                    <!-- Itens do carrinho serão inseridos aqui pelo JavaScript -->
+                    <p class="text-gray-500 text-center">O carrinho está vazio.</p>
+                </div>
+                <div class="mt-8 flex justify-end items-center gap-4 bg-white/70 backdrop-blur-md rounded-2xl shadow-xl p-6">
+                    <p class="text-xl font-bold">Total: <span id="cart-total">R$ 0,00</span></p>
+                    <button id="checkout-btn" class="py-3 px-6 rounded-full bg-green-700 text-white font-bold button-animation hover:bg-green-800">Finalizar Compra</button>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Notificação de sucesso -->
+    <div id="notification-box" class="notification">
+        Item adicionado ao carrinho!
+    </div>
+
+    <!-- Modal de Descrição -->
+    <div id="description-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button id="close-modal-btn" class="close-button">&times;</button>
+            <div class="flex flex-col md:flex-row gap-6 items-center md:items-start">
+                <img id="modal-image" src="" alt="Imagem da árvore" class="rounded-xl w-full md:w-1/3 h-auto object-cover">
+                <div class="text-center md:text-left">
+                    <h3 id="modal-title" class="text-3xl font-bold mb-4"></h3>
+                    <p id="modal-description" class="text-gray-700"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Importações do Firebase -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, doc, getDoc, setDoc, onSnapshot, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        setLogLevel('debug');
+        
+        // Variáveis globais de ambiente (fornecidas pelo sistema)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        
+        // Elementos do DOM
+        const body = document.body;
+        const seasonButtons = document.querySelectorAll('.season-button');
+        const sections = document.querySelectorAll('.section-container');
+        const searchInput = document.getElementById('search-input');
+        const cartItemsContainer = document.getElementById('cart-items');
+        const cartTotalSpan = document.getElementById('cart-total');
+        const cartCountSpan = document.getElementById('cart-count');
+        const notificationBox = document.getElementById('notification-box');
+        const loginBtn = document.getElementById('login-btn');
+        const modalOverlay = document.getElementById('description-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const modalTitle = document.getElementById('modal-title');
+        const modalImage = document.getElementById('modal-image');
+        const modalDescription = document.getElementById('modal-description');
+        
+        // Mapeia a estação para a URL da imagem de fundo
+        const backgroundImages = {
+            verao: "https://media.istockphoto.com/id/1181740385/pt/foto/green-leaves-blur-bokeh-background.jpg?s=612x612&w=0&k=20&c=9wST6iUhHsUvf2BYdJAtibC3Z9WV49fmvBjCSpjkHGI=",
+            outono: "https://images.unsplash.com/photo-1476514525535-07fb9b687019?q=80&w=2670&auto=format&fit=crop",
+            inverno: "https://images.unsplash.com/photo-1549419619-325b30364998?q=80&w=2752&auto=format&fit=crop",
+            primavera: "https://images.unsplash.com/photo-1549429447-0e6981881515?q=80&w=2670&auto=format&fit=crop",
+            carrinho: "https://images.unsplash.com/photo-1582213782179-e0d5333bbd33?q=80&w=2670&auto=format&fit=crop"
+        };
+        
+        let db;
+        let userId;
+        let unsubscribeCart; // Para gerenciar a subscrição do Firestore
+
+        // Função para configurar o listener do carrinho
+        const setupCartListener = () => {
+            if (unsubscribeCart) {
+                unsubscribeCart();
+            }
+
+            // O caminho da coleção depende se o usuário está logado ou não
+            const cartCollection = collection(db, `/artifacts/${appId}/users/${userId}/cart`);
+            unsubscribeCart = onSnapshot(cartCollection, (snapshot) => {
+                let totalItems = 0;
+                let totalPrice = 0;
+                let cartHtml = '';
+                
+                if (snapshot.empty) {
+                    cartHtml = '<p class="text-gray-500 text-center">O carrinho está vazio.</p>';
+                } else {
+                    snapshot.forEach(doc => {
+                        const item = doc.data();
+                        totalItems += item.quantity;
+                        totalPrice += item.price * item.quantity;
+                        
+                        cartHtml += `
+                            <div class="flex items-center gap-4 p-4 border-b border-gray-200 last:border-b-0">
+                                <img src="${item.img}" alt="${item.name}" class="w-20 h-20 object-cover rounded-lg">
+                                <div class="flex-grow">
+                                    <h4 class="text-lg font-bold">${item.name}</h4>
+                                    <p class="text-gray-600">Preço: R$ ${item.price.toFixed(2)}</p>
+                                    <p class="text-gray-600">Quantidade: ${item.quantity}</p>
+                                </div>
+                                <p class="text-lg font-bold">R$ ${(item.price * item.quantity).toFixed(2)}</p>
+                            </div>
+                        `;
+                    });
+                }
+                
+                cartItemsContainer.innerHTML = cartHtml;
+                cartCountSpan.textContent = totalItems;
+                cartTotalSpan.textContent = `R$ ${totalPrice.toFixed(2)}`;
+            });
+        };
+
+        // Inicializar Firebase e Firestore
+        try {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+
+            // Gerar um userId para o carrinho se não existir no localStorage
+            userId = localStorage.getItem('cartUserId');
+            if (!userId) {
+                userId = crypto.randomUUID();
+                localStorage.setItem('cartUserId', userId);
+            }
+            console.log("Usuário ID:", userId);
+            
+            // Ouve as mudanças no carrinho em tempo real
+            setupCartListener();
+
+        } catch (e) {
+            console.error("Erro ao inicializar o Firebase:", e);
+        }
+
+        // Função para mostrar notificação temporária
+        const showNotification = (message) => {
+            notificationBox.textContent = message;
+            notificationBox.style.display = 'block';
+            setTimeout(() => {
+                notificationBox.style.display = 'none';
+            }, 2000);
+        };
+
+        // Função para atualizar a seção e a estética
+        const updateSeason = (season) => {
+            // Remove as classes de estação do corpo e adiciona a nova
+            body.className = '';
+            if (season === 'carrinho') {
+                body.classList.add('cart-color');
+            } else {
+                body.classList.add(season);
+            }
+            
+            // Define a imagem de fundo com base na estação
+            body.style.backgroundImage = `url('${backgroundImages[season]}')`;
+            
+            // Oculta todas as seções
+            sections.forEach(section => {
+                section.style.display = 'none';
+            });
+            
+            // Mostra a seção correta
+            document.getElementById(`${season}-section`).style.display = 'block';
+            
+            // Oculta o campo de busca na seção do carrinho
+            searchInput.parentElement.style.display = (season === 'carrinho') ? 'none' : 'block';
+        };
+
+        // Adiciona evento de clique para os botões das estações e carrinho
+        document.querySelectorAll('.season-button, #carrinho-link').forEach(button => {
+            button.addEventListener('click', () => {
+                const season = button.dataset.season;
+                updateSeason(season);
+            });
+        });
+
+        // Adiciona evento de clique para o botão de login
+        loginBtn.addEventListener('click', () => {
+            if (loginBtn.textContent === 'Entrar') {
+                // Simula o login
+                loginBtn.textContent = 'Sair';
+                showNotification('Login realizado com sucesso!');
+            } else {
+                // Simula o logout
+                loginBtn.textContent = 'Entrar';
+                showNotification('Você saiu da sua conta.');
+            }
+        });
+
+        // Evento de clique para os botões "Adicionar ao Carrinho"
+        document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+            button.addEventListener('click', async (e) => {
+                e.stopPropagation(); // Evita que o evento de clique do card seja ativado
+                
+                try {
+                    const card = e.target.closest('.card');
+                    const productId = card.dataset.id;
+                    const productName = card.dataset.name;
+                    const productPrice = parseFloat(card.dataset.price);
+                    const productImg = card.dataset.img;
+                    
+                    const quantityInput = card.querySelector('.quantity-input');
+                    const quantityToAdd = parseInt(quantityInput.value, 10);
+                    
+                    const cartItemRef = doc(db, `/artifacts/${appId}/users/${userId}/cart`, productId);
+                    const cartItemSnap = await getDoc(cartItemRef);
+                    
+                    if (cartItemSnap.exists()) {
+                        // Se o item já existe, atualiza a quantidade
+                        const newQuantity = cartItemSnap.data().quantity + quantityToAdd;
+                        await updateDoc(cartItemRef, { quantity: newQuantity });
+                        console.log(`Quantidade de ${productName} atualizada para ${newQuantity}`);
+                    } else {
+                        // Se não existe, adiciona um novo item
+                        const newItem = {
+                            id: productId,
+                            name: productName,
+                            price: productPrice,
+                            img: productImg,
+                            quantity: quantityToAdd,
+                        };
+                        await setDoc(cartItemRef, newItem);
+                        console.log(`${productName} adicionado ao carrinho.`);
+                    }
+                    showNotification(`${quantityToAdd} itens adicionados ao carrinho!`);
+                } catch (error) {
+                    console.error("Erro ao adicionar item ao carrinho:", error);
+                    showNotification("Erro ao adicionar item.");
+                }
+            });
+        });
+        
+        // Adiciona eventos para os botões de quantidade (+ e -)
+        document.querySelectorAll('.quantity-btn').forEach(button => {
+            button.addEventListener('click', (e) => {
+                e.stopPropagation(); // Evita que o clique do botão ative o clique do card
+                const card = e.target.closest('.card');
+                const quantityInput = card.querySelector('.quantity-input');
+                let currentValue = parseInt(quantityInput.value, 10);
+
+                if (e.target.classList.contains('plus-btn')) {
+                    quantityInput.value = currentValue + 1;
+                } else if (e.target.classList.contains('minus-btn')) {
+                    if (currentValue > 1) {
+                        quantityInput.value = currentValue - 1;
+                    }
+                }
+            });
+        });
+
+        // Adiciona evento de clique para cada card para mostrar o modal
+        document.querySelectorAll('.card').forEach(card => {
+            card.addEventListener('click', () => {
+                const name = card.dataset.name;
+                const image = card.dataset.img;
+                const description = card.dataset.description;
+
+                modalTitle.textContent = name;
+                modalImage.src = image;
+                modalImage.alt = name;
+                modalDescription.textContent = description;
+
+                modalOverlay.classList.add('open');
+            });
+        });
+
+        // Evento de clique para fechar o modal
+        closeModalBtn.addEventListener('click', () => {
+            modalOverlay.classList.remove('open');
+        });
+
+        // Fecha o modal ao clicar fora dele
+        modalOverlay.addEventListener('click', (e) => {
+            if (e.target === modalOverlay) {
+                modalOverlay.classList.remove('open');
+            }
+        });
+
+        // Evento de digitação para a pesquisa
+        searchInput.addEventListener('input', () => {
+            const searchTerm = searchInput.value.toLowerCase();
+            const allCards = document.querySelectorAll('.card');
+
+            allCards.forEach(card => {
+                const productName = card.dataset.name.toLowerCase();
+                if (productName.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+
+        // Inicia a página com a seção de verão
+        updateSeason('verao');
+    </script>
+</body>
+</html>
